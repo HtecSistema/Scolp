@@ -16,85 +16,160 @@
 <div id="avisoOffline" class="aviso-off" style="display:none">OFFLINE - Mostrando dados salvos</div>
 <div id="avisoPendente" class="aviso" style="display:none; background:#ff9800; color:#fff;">0 item(ns) pendente(s) para sincronizar</div>
 
-<div class="card">
-  <label>UNIDADE DE SAUDE</label>
-  <input id="unidade" placeholder="Ex: 0000 UNIDADE DE SAUDE" disabled>
-  <label>RESPONSAVEL</label>
-  <input id="responsavel" placeholder="Nome do responsável" disabled>
-  <div class="linha6">
-    <div>
-      <label>COD</label>
-      <input id="cod" placeholder="0000" disabled>
-    </div>
-    <div>
-      <label>DATA</label>
-      <input id="data" type="date" disabled>
-    </div>
-    <div>
-      <label>TURNO</label>
-      <select id="turno" disabled>
+<div class="tabs">
+  <button class="tab-btn ativo" onclick="trocarAba('unidade', this)">UNIDADE</button>
+  <button class="tab-btn" onclick="trocarAba('patrimonio', this)">PATRIMÔNIO</button>
+</div>
 
-        <option value="">Selecione</option>
-        <option>MANHA</option>
-        <option>TARDE</option>
-        <option>NOITE</option>
-      </select>
+<!-- ABA UNIDADE -->
+<div id="abaUnidade" class="aba-conteudo">
+  <div class="card">
+    <label>UNIDADE DE SAUDE</label>
+    <input id="unidade" placeholder="Ex: 0000 UNIDADE DE SAUDE" disabled>
+    <label>RESPONSAVEL</label>
+    <input id="responsavel" placeholder="Nome do responsável" disabled>
+    <div class="linha6">
+      <div>
+        <label>COD</label>
+        <input id="cod" placeholder="0000" disabled>
+      </div>
+      <div>
+        <label>DATA</label>
+        <input id="data" type="date" disabled>
+      </div>
+      <div>
+        <label>TURNO</label>
+        <select id="turno" disabled>
+          <option value="">Selecione</option>
+          <option>MANHA</option>
+          <option>TARDE</option>
+          <option>NOITE</option>
+        </select>
+      </div>
+      <div>
+        <label>CONFIRMA</label>
+        <select id="ok">
+          <option value="">Selecione</option>
+          <option>SIM</option>
+          <option>NAO</option>
+          <option>NTI</option>
+        </select>
+      </div>
+      <div>
+        <label>SETOR</label>
+        <input id="setor" placeholder="Digite o setor">
+      </div>
+      <div>
+        <label>RETIRADO</label>
+        <select id="retirado">
+          <option value="">Selecione</option>
+          <option>PENDENTE</option>
+          <option>RETIRADO</option>
+        </select>
+      </div>
     </div>
-    <div>
-      <label>CONFIRMA</label>
-      <select id="ok">
-        <option value="">Selecione</option>
-        <option>SIM</option>
-        <option>NAO</option>
-      </select>
-    </div>
-    <div>
-      <label>SETOR</label>
-      <input id="setor" placeholder="Digite o setor">
-    </div>
-    <div>
-      <label>RETIRADO</label>
-      <select id="retirado">
-        <option value="">Selecione</option>
-        <option>PENDENTE</option>
-        <option>RETIRADO</option>
-      </select>
+
+    <div class="btns">
+      <button class="btn-salvar" onclick="salvar()">Salvar</button>
+      <button class="btn-limpar" onclick="limpar()">Limpar</button>
+      <button class="btn-atualizar" onclick="atualizar()">Atualizar</button>
     </div>
   </div>
 
-  <div class="btns">
-    <button class="btn-salvar" onclick="salvar()">Salvar</button>
-    <button class="btn-limpar" onclick="limpar()">Limpar</button>
-    <button class="btn-atualizar" onclick="atualizar()">Atualizar</button>
+  <div class="card">
+    <div class="linha3">
+      <div>
+        <label>Pesquisar Unidade</label>
+        <input id="pesqUnidade" placeholder="Ex: PSF..." oninput="filtrar()">
+      </div>
+      <div>
+        <label>Pesquisar Turno</label>
+        <input id="pesqTurno" placeholder="Ex: MANHA..." oninput="filtrar()">
+      </div>
+      <div>
+        <label>Pesquisar Setor</label>
+        <input id="pesqSetor" placeholder="Ex: 2" oninput="filtrar()">
+      </div>
+    </div>
+    <div class="btns">
+      <button class="btn-limpar" onclick="limparLista()">Limpar Lista</button>
+    </div>
+  </div>
+
+  <div class="list-wrap" id="lista">
+    <table id="tab">
+      <thead><tr><th><input type="checkbox" id="chkTodos" onclick="marcarTodos(this.checked)"></th><th>COD</th><th>UNIDADE</th><th>RESPONSAVEL</th><th>DATA</th><th>TURNO</th><th>CONFIRMA</th><th>SETOR</th><th>RETIRADO</th></tr></thead>
+      <tbody></tbody>
+    </table>
   </div>
 </div>
 
-<div class="card">
-  <div class="linha3">
-    <div>
-      <label>Pesquisar Unidade</label>
-      <input id="pesqUnidade" placeholder="Ex: PSF..." oninput="filtrar()">
+<!-- ABA PATRIMÔNIO -->
+<div id="abaPatrimonio" class="aba-conteudo" style="display:none">
+  <div class="card">
+    <h3>PATRIMÔNIO - RETIRAR</h3>
+
+    <div style="display:flex; gap:10px;">
+      <div style="width:120px; flex-shrink:0;">
+        <label>PAT</label>
+<input id="rPat" placeholder="PAT" maxlength="5" inputmode="numeric">
+
+      </div>
+      <div style="flex:1;">
+        <label>DESCRIÇÃO DO BEM</label>
+        <input id="rDescricao" placeholder="Descrição" disabled style="width:100%;">
+      </div>
     </div>
-    <div>
-      <label>Pesquisar Turno</label>
-      <input id="pesqTurno" placeholder="Ex: MANHA..." oninput="filtrar()">
+
+    <div style="display:flex; gap:10px; margin-top:10px;">
+      <div style="width:120px; flex-shrink:0;">
+        <label>COD</label>
+        <input id="rCod" placeholder="0000" disabled>
+      </div>
+      <div style="flex:1;">
+        <label>LOCAL DE PLOTAÇÃO</label>
+        <input id="rLocal" placeholder="Local" disabled style="width:100%;">
+      </div>
     </div>
-    <div>
-      <label>Pesquisar Setor</label>
-      <input id="pesqSetor" placeholder="Ex: 2" oninput="filtrar()">
+
+    <div style="display:flex; gap:10px; margin-top:10px;">
+      <div style="flex:1;">
+        <label>UNIDADE / SETOR</label>
+        <input id="rUnidadeSetor" placeholder="Unidade / Setor" disabled style="width:100%;">
+      </div>
+      <div style="flex:1;">
+        <label>STATUS</label>
+        <input id="rStatus" placeholder="Status" disabled style="width:100%;">
+      </div>
+    </div>
+
+    <div class="btns">
+      <button class="btn-salvar" onclick="retirarItem()">RETIRAR</button>
+      <button class="btn-limpar" onclick="limparRetirar()">Limpar</button>
+      <button class="btn-atualizar" onclick="atualizarRetirar()">Atualizar Lista</button>
     </div>
   </div>
-  <div class="btns">
-    <button class="btn-limpar" onclick="limparLista()">Limpar Lista</button>
+
+  <div class="card">
+    <label>PAT - Digite para buscar</label>
+    <input id="patBusca" placeholder="Digite o PAT e pressione Enter" onkeydown="if(event.key==='Enter') buscarPat()">
   </div>
-</div>
 
-<div class="list-wrap" id="lista">
-<table id="tab">
-<thead><tr><th><input type="checkbox" id="chkTodos" onclick="marcarTodos(this.checked)"></th><th>COD</th><th>UNIDADE</th><th>RESPONSAVEL</th><th>DATA</th><th>TURNO</th><th>CONFIRMA</th><th>SETOR</th><th>RETIRADO</th></tr></thead>
-
-<tbody></tbody>
-</table>
+  <div class="list-wrap" id="listaRetirar" style="margin-top:15px">
+    <table id="tabRetirar">
+      <thead>
+        <tr>
+          <th>COD</th>
+          <th>PAT</th>
+          <th>DESCRIÇÃO DO BEM</th>
+          <th>LOCAL DE PLOTAÇÃO</th>
+          <th>UNIDADE / SETOR</th>
+          <th>STATUS</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
 </div>
 
 <div id="msgSistema" class="msg-sistema" style="display:none"></div>
