@@ -4,7 +4,7 @@ h2 { text-align: center; margin: 10px 0; }
 h3 { text-align: center; margin: 0 0 15px 0; font-size: 16px; }
 .container { margin: 0 !important; max-width: 800px; width: 100%; }
 .card { background: white; padding: 15px; border-radius: 10px; margin-bottom: 15px; }
-label { font-weight: bold; display: block; margin-top: 10px; font-size: 10px; }
+label { font-weight: bold; display: block; margin-top: 6px; font-size: 10px; }
 input {
   width: 100%;
   padding: 12px;
@@ -35,22 +35,22 @@ select:disabled {
   color: #555;
   cursor: not-allowed;
 }
-.btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 15px; }
+.btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 6px; }
 button { padding: 14px; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; color: white; }
 .btn-salvar { background: #28a745; }
 .btn-alterar { background: #ffc107; color: black; }
 .btn-limpar { background: #dc3545; }
 .btn-atualizar { background: #007bff; }
-.list-wrap { background: white; border-radius: 10px; overflow: auto; margin-top: 10px; }
+.list-wrap { background: white; border-radius: 10px; overflow: auto; margin-top: 6px; }
 table { width: 100%; border-collapse: collapse; font-size: 10px; }
 th { background: #ccc; padding: 10px; text-align: left; }
 td { padding: 10px; border-bottom: 1px solid #ddd; }
 tr.selecionado { background: #d0e7ff; }
 #tab tbody tr:hover { background: #b3d9ff !important; cursor: pointer; }
 #tab tbody tr.marcado { background: #80bfff !important; }
-.linha5 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; gap: 10px; margin-top: 10px; }
-.linha6 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr; gap: 10px; margin-top: 10px; }
-.linha3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.linha5 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; gap: 6px; margin-top: 6px; }
+.linha6 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr; gap: 6px; margin-top: 6px; }
+.linha3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
 .aviso { background: #fff3cd; color: #856404; padding: 12px; border-radius: 8px; margin-bottom: 10px; text-align: center; font-weight: bold; }
 .aviso-off { background: #f8d7da; color: #721c24; padding: 12px; border-radius: 8px; margin-bottom: 10px; text-align: center; font-weight: bold; }
 #avisoPendente { background: #ff9800; color: #fff; padding: 12px; border-radius: 8px; margin-bottom: 10px; text-align: center; font-weight: bold; }
@@ -130,7 +130,7 @@ button:active {
 
 /* ===== ABAS ===== */
 .tabs { display: flex; gap: 10px; margin: 15px 0; }
-.tab-btn { flex: 1; padding: 14px; border: none; border-radius: 8px; background: #e0e0e0; color: #333; font-weight: bold; cursor: pointer; font-size: 15px; }
+.tab-btn { flex: 1; padding: 14px; border: none; border-radius: 8px; background: #e0e0e0; color: #333; font-weight: bold; cursor: pointer; font-size: 12px; }
 .tab-btn.ativo { background: #007bff; color: #fff; }
 .aba-conteudo { display: block; }
 
@@ -157,4 +157,4 @@ button:active {
 #tabRetirar tbody tr.retirado td { color: blue !important; font-weight: bold; }
 #tabRetirar tbody tr.pendente td { color: red !important; font-weight: bold; }
 
-#listaRetirar { background: white; border-radius: 10px; overflow: auto; margin-top: 10px; }
+#listaRetirar { background: white; border-radius: 10px; overflow: auto; margin-top: 6px; }
