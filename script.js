@@ -57,22 +57,31 @@ function atualizarAvisoPendente() {
     el.style.display = 'none';
   }
 }
+
 function renderizar() {
   const qUnidade = normalizar(document.getElementById('pesqUnidade').value);
-  const qTurno = normalizar(document.getElementById('pesqTurno').value);
+  const qData = normalizar(document.getElementById('pesqData').value);
   const qSetor = normalizar(document.getElementById('pesqSetor').value);
   const tbody = document.querySelector('#tab tbody');
+  const marcados = JSON.parse(localStorage.getItem('marcados') || '[]');
   let html = '';
+
   for (let i = 0; i < dados.length; i++) {
     const d = dados[i];
     if (qUnidade && !normalizar(d.unidade).includes(qUnidade)) continue;
-    if (qTurno && !normalizar(d.turno).includes(qTurno)) continue;
+    if (qData && !normalizar(d.data.split('-').reverse().join('/')).includes(qData)) continue;
     if (qSetor && !normalizar(d.setor).includes(qSetor)) continue;
+
     const dataBR = d.data ? d.data.split('-').reverse().join('/') : '';
     const cls = d.retirado === 'PENDENTE' ? 'pendente' : d.retirado === 'RETIRADO' ? 'retirado' : 'normal';
-    html += `<tr class="${cls}" data-i="${i}"><td><input type="checkbox" onchange="this.closest('tr').classList.toggle('marcado', this.checked)"></td><td class="cod">${d.cod}</td><td>${d.unidade}</td><td>${d.responsavel}</td><td class="data">${dataBR}</td><td>${d.turno}</td><td>${d.ok}</td><td class="setor">${d.setor}</td><td>${d.retirado}</td></tr>`;
+    const checked = marcados.includes(d.cod) ? 'checked' : '';
+    const clsMarcado = marcados.includes(d.cod) ? 'marcado' : '';
+
+    html += `<tr class="${cls} ${clsMarcado}" data-i="${i}"><td><input type="checkbox" ${checked} onchange="marcarFeito(this, '${d.cod}')"></td><td class="cod">${d.cod}</td><td>${d.unidade}</td><td>${d.responsavel}</td><td class="data">${dataBR}</td><td>${d.turno}</td><td>${d.ok}</td><td class="setor">${d.setor}</td><td>${d.retirado}</td></tr>`;
   }
+
   tbody.innerHTML = html;
+
   tbody.querySelectorAll('tr').forEach(tr => {
     tr.onclick = (e) => {
       if (e.target.type === 'checkbox') return;
@@ -89,11 +98,29 @@ function renderizar() {
       document.getElementById('retirado').value = d.retirado;
       editIndex = +tr.dataset.i;
       editLinha = editIndex + 2;
+      if (d.ok === 'NTI') {
+        mostrarMsg('NAO TEM INSERVIVEL PARA RETIRAR', 'erro');
+        return;
+      }
       irParaPatrimonio();
       buscarPorUnidadeSetor(d.unidade);
     };
   });
 }
+
+function marcarFeito(el, cod) {
+  let marcados = JSON.parse(localStorage.getItem('marcados') || '[]');
+  if (!marcados.includes(cod)) {
+    marcados.push(cod);
+    localStorage.setItem('marcados', JSON.stringify(marcados));
+    el.closest('tr').classList.add('marcado');
+    mostrarMsg('Marcado como feito: ' + cod, 'sucesso');
+  } else {
+    el.checked = true;
+    mostrarMsg('Este item já foi marcado e não pode desmarcar!', 'aviso');
+  }
+}
+
 function filtrar() {
   clearTimeout(timerFiltro);
   timerFiltro = setTimeout(renderizar, 150);
@@ -103,7 +130,7 @@ function limparLista() {
   salvarLocal();
   renderizar();
   document.getElementById('pesqUnidade').value = '';
-  document.getElementById('pesqTurno').value = '';
+    document.getElementById('pesqData').value = '';
   document.getElementById('pesqSetor').value = '';
   mostrarMsg('Lista limpa com sucesso!', 'aviso');
 }
@@ -254,7 +281,6 @@ window.addEventListener('offline', () => {
 carregarLocal();
 atualizarAvisoPendente();
 
-// ===== ABAS =====
 function trocarAba(aba, btn) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('ativo'));
   btn.classList.add('ativo');
@@ -266,7 +292,6 @@ function irParaPatrimonio() {
   trocarAba('patrimonio', document.querySelectorAll('.tab-btn')[1]);
 }
 
-// ===== PATRIMÔNIO - RETIRAR =====
 let dadosRetirar = [];
 let retirarLinha = -1;
 let timerFiltroPat;
@@ -280,7 +305,7 @@ function renderizarRetirar() {
     const d = dadosRetirar[i];
     if (filtroUnidadeSetor && !normalizar(d.unidadeSetor).includes(normalizar(filtroUnidadeSetor))) continue;
     const cls = d.status === 'RETIRADO' ? 'retirado' : '';
-    html += `<tr class="${cls}" data-i="${i}"><td>${d.cod}</td><td>${d.pat}</td><td>${d.descricao}</td><td>${d.local}</td><td>${d.unidadeSetor}</td><td>${d.status}</td></tr>`;
+    html += `<tr class="${cls}" data-i="${i}"><td>${d.cod}</td><td>${d.pat}</td><td>${d.descricao}</td><td>${d.local}</td><td>${d.unidadeSetor}</td><td>${d.status}</td><td>${d.insercao || ''}</td></tr>`;
   }
   tbody.innerHTML = html;
   tbody.querySelectorAll('tr').forEach(tr => {
@@ -347,11 +372,12 @@ async function atualizarRetirar() {
     const json = await res.json();
     dadosRetirar = json.slice(1).map(r => ({
       cod: formatarCod(r[0] || ''),
-      pat: String(r[1] || '').trim(),
+      pat: formatarPat(r[1] || ''),
       descricao: maiusculo(r[2] || ''),
       local: maiusculo(r[3] || ''),
       unidadeSetor: maiusculo(r[4] || ''),
-      status: maiusculo(r[5] || '')
+      status: maiusculo(r[5] || ''),
+      insercao: maiusculo(r[6] || '')
     }));
     localStorage.setItem('retirar_dados', JSON.stringify(dadosRetirar));
     renderizarRetirar();
@@ -442,9 +468,10 @@ async function retirarItem() {
       descricao: maiusculo(descricaoAtual),
       local: maiusculo(localAtual),
       unidadeSetor: maiusculo(unidadeAtual),
-      status: 'RETIRADO'
+      status: 'RETIRADO',
+      insercao: 'INSERÇÃO NOVO'
     };
-    const params = { acao: "salvarRetirar", cod: novo.cod, pat: novo.pat, descricao: novo.descricao, local: novo.local, unidadeSetor: novo.unidadeSetor, status: novo.status };
+    const params = { acao: "salvarRetirar", cod: novo.cod, pat: novo.pat, descricao: novo.descricao, local: novo.local, unidadeSetor: novo.unidadeSetor, status: novo.status, insercao: novo.insercao };
     if (!navigator.onLine) {
       dadosRetirar.push(novo);
       localStorage.setItem('retirar_dados', JSON.stringify(dadosRetirar));
@@ -492,19 +519,68 @@ async function retirarItem() {
 
 atualizarRetirar();
 
-// ===== BUSCA AUTOMÁTICA POR PAT - 5 DÍGITOS =====
+function formatarPat(pat) {
+  const n = String(pat || '').replace(/\D/g, '');
+  if (!n) return '00000';
+  return n.padStart(5, '0').slice(-5);
+}
+
+function confirmarSistema(texto, callback) {
+  const modal = document.getElementById('modalConfirm');
+  document.getElementById('modalTexto').textContent = texto;
+  modal.style.display = 'flex';
+  document.getElementById('modalSim').onclick = () => {
+    modal.style.display = 'none';
+    callback(true);
+  };
+  document.getElementById('modalNao').onclick = () => {
+    modal.style.display = 'none';
+    callback(false);
+  };
+}
+
+function desmarcarTudo() {
+  confirmarSistema('Quer desmarcar TODOS os itens?', (ok) => {
+    if (!ok) return;
+    localStorage.removeItem('marcados');
+    renderizar();
+    mostrarMsg('Todos os itens foram desmarcados!', 'aviso');
+  });
+}
+
 async function buscarPatAutomatico() {
-  const pat = document.getElementById('rPat').value.trim();
+  let pat = document.getElementById('rPat').value.trim();
   if (pat.length !== 5) return;
+  pat = pat.padStart(5, '0');
   if (dadosRetirar.length === 0) await atualizarRetirar();
-  const enc = dadosRetirar.find(d => normalizar(d.pat) === normalizar(pat));
+
+  let enc = dadosRetirar.find(d => formatarPat(d.pat) === pat && normalizar(d.unidadeSetor) === normalizar(filtroUnidadeSetor));
+  
   if (!enc) {
+    const encGeral = dadosRetirar.find(d => formatarPat(d.pat) === pat);
+    if (encGeral) {
+      confirmarSistema(`Item não pertence a este setor!\n\nPAT: ${encGeral.pat}\nDESCRIÇÃO: ${encGeral.descricao}\nSETOR ATUAL: ${encGeral.unidadeSetor}\n\nQuer localizar para inserir no setor ${filtroUnidadeSetor}?`, (quer) => {
+        if (quer) {
+          preencherRetirar(encGeral);
+          document.getElementById('rUnidadeSetor').value = filtroUnidadeSetor;
+          retirarLinha = -1;
+          patNaoEncontrado = true;
+          document.getElementById('rDescricao').disabled = false;
+          document.getElementById('rDescricao').focus();
+          mostrarMsg('Item localizado! Clique em RETIRAR para inserir neste setor.', 'aviso');
+        } else {
+          mostrarMsg('Item não pertence a este setor!', 'erro');
+        }
+      });
+      return;
+    }
     patNaoEncontrado = true;
     document.getElementById('rDescricao').disabled = false;
     document.getElementById('rDescricao').focus();
     mostrarMsg('PAT não encontrado! Digite a DESCRIÇÃO e clique em RETIRAR para lançar novo item.', 'erro');
     return;
   }
+
   const idx = dadosRetirar.indexOf(enc);
   preencherRetirar(enc);
   retirarLinha = idx + 2;
@@ -516,8 +592,7 @@ async function buscarPatAutomatico() {
   mostrarMsg('Item encontrado: ' + enc.pat, 'sucesso');
 }
 
-// Liga o PAT pra buscar sozinho
 document.getElementById('rPat').addEventListener('input', function() {
   this.value = this.value.replace(/\D/g, '').slice(0, 5);
-  if (this.value.length === 5) buscarPatAutomatico();
+  if (this.value.length >= 4) buscarPatAutomatico();
 });
