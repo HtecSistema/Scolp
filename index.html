@@ -14,6 +14,7 @@
 
 <div id="avisoOnline" class="aviso" style="display:none">Você voltou online! Clique em ATUALIZAR para buscar novos dados.</div>
 <div id="avisoOffline" class="aviso-off" style="display:none">OFFLINE - Mostrando dados salvos</div>
+<div id="avisoPendente" class="aviso" style="display:none; background:#ff9800; color:#fff;">0 item(ns) pendente(s) para sincronizar</div>
 
 <div class="card">
   <label>UNIDADE DE SAUDE</label>
@@ -22,7 +23,7 @@
   <label>RESPONSAVEL</label>
   <input id="responsavel" placeholder="Nome do responsável">
 
-  <div class="linha5">
+  <div class="linha6">
     <div>
       <label>COD</label>
       <input id="cod" placeholder="Ex: 001">
@@ -35,29 +36,35 @@
       <label>TURNO</label>
       <select id="turno">
         <option value="">Selecione</option>
-        <option>Manhã</option>
-        <option>Tarde</option>
-        <option>Noite</option>
+        <option>MANHA</option>
+        <option>TARDE</option>
+        <option>NOITE</option>
       </select>
     </div>
     <div>
       <label>OK</label>
       <select id="ok">
         <option value="">Selecione</option>
-        <option>Sim</option>
-        <option>Não</option>
-        <option>Pendente</option>
+        <option>SIM</option>
+        <option>NAO</option>
       </select>
     </div>
     <div>
       <label>SETOR</label>
-      <input id="setor" placeholder="Ex: Enfermagem">
+      <input id="setor" placeholder="Digite o setor">
+    </div>
+    <div>
+      <label>RETIRADO</label>
+      <select id="retirado">
+        <option value="">Selecione</option>
+        <option>PENDENTE</option>
+        <option>RETIRADO</option>
+      </select>
     </div>
   </div>
 
   <div class="btns">
     <button class="btn-salvar" onclick="salvar()">Salvar</button>
-    <button class="btn-alterar" onclick="alterar()">Alterar</button>
     <button class="btn-limpar" onclick="limpar()">Limpar</button>
     <button class="btn-atualizar" onclick="atualizar()">Atualizar</button>
   </div>
@@ -85,7 +92,8 @@
 
 <div class="list-wrap" id="lista">
 <table id="tab">
-<thead><tr><th><input type="checkbox" id="chkTodos" onclick="marcarTodos(this.checked)"></th><th>COD</th><th>UNIDADE</th><th>RESPONSAVEL</th><th>DATA</th><th>TURNO</th><th>OK</th><th>SETOR</th></tr></thead>
+<thead><tr><th><input type="checkbox" id="chkTodos" onclick="marcarTodos(this.checked)"></th><th>COD</th><th>UNIDADE</th><th>RESPONSAVEL</th><th>DATA</th><th>TURNO</th><th>OK</th><th>SETOR</th><th>RETIRADO</th></tr></thead>
+
 <tbody></tbody>
 </table>
 </div>
@@ -99,4 +107,4 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 </body>
-</html>
+</html>S
