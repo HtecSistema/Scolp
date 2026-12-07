@@ -18,23 +18,22 @@
 
 <div class="card">
   <label>UNIDADE DE SAUDE</label>
-  <input id="unidade" placeholder="Ex: 0000 UNIDADE DE SAUDE">
-
+  <input id="unidade" placeholder="Ex: 0000 UNIDADE DE SAUDE" disabled>
   <label>RESPONSAVEL</label>
-  <input id="responsavel" placeholder="Nome do responsável">
-
+  <input id="responsavel" placeholder="Nome do responsável" disabled>
   <div class="linha6">
     <div>
       <label>COD</label>
-      <input id="cod" placeholder="Ex: 001">
+      <input id="cod" placeholder="0000" disabled>
     </div>
     <div>
       <label>DATA</label>
-      <input id="data" type="date">
+      <input id="data" type="date" disabled>
     </div>
     <div>
       <label>TURNO</label>
-      <select id="turno">
+      <select id="turno" disabled>
+
         <option value="">Selecione</option>
         <option>MANHA</option>
         <option>TARDE</option>
@@ -42,7 +41,7 @@
       </select>
     </div>
     <div>
-      <label>OK</label>
+      <label>CONFIRMA</label>
       <select id="ok">
         <option value="">Selecione</option>
         <option>SIM</option>
@@ -92,7 +91,7 @@
 
 <div class="list-wrap" id="lista">
 <table id="tab">
-<thead><tr><th><input type="checkbox" id="chkTodos" onclick="marcarTodos(this.checked)"></th><th>COD</th><th>UNIDADE</th><th>RESPONSAVEL</th><th>DATA</th><th>TURNO</th><th>OK</th><th>SETOR</th><th>RETIRADO</th></tr></thead>
+<thead><tr><th><input type="checkbox" id="chkTodos" onclick="marcarTodos(this.checked)"></th><th>COD</th><th>UNIDADE</th><th>RESPONSAVEL</th><th>DATA</th><th>TURNO</th><th>CONFIRMA</th><th>SETOR</th><th>RETIRADO</th></tr></thead>
 
 <tbody></tbody>
 </table>
