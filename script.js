@@ -89,7 +89,8 @@ function renderizar() {
       document.getElementById('retirado').value = d.retirado;
       editIndex = +tr.dataset.i;
       editLinha = editIndex + 2;
-      window.scrollTo(0,0);
+      irParaPatrimonio();
+      buscarPorUnidadeSetor(d.unidade);
     };
   });
 }
@@ -252,3 +253,271 @@ window.addEventListener('offline', () => {
 });
 carregarLocal();
 atualizarAvisoPendente();
+
+// ===== ABAS =====
+function trocarAba(aba, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('ativo'));
+  btn.classList.add('ativo');
+  document.getElementById('abaUnidade').style.display = aba === 'unidade' ? 'block' : 'none';
+  document.getElementById('abaPatrimonio').style.display = aba === 'patrimonio' ? 'block' : 'none';
+  if (aba === 'patrimonio' && dadosRetirar.length === 0) atualizarRetirar();
+}
+function irParaPatrimonio() {
+  trocarAba('patrimonio', document.querySelectorAll('.tab-btn')[1]);
+}
+
+// ===== PATRIMÔNIO - RETIRAR =====
+let dadosRetirar = [];
+let retirarLinha = -1;
+let timerFiltroPat;
+let filtroUnidadeSetor = '';
+let patNaoEncontrado = false;
+
+function renderizarRetirar() {
+  const tbody = document.querySelector('#tabRetirar tbody');
+  let html = '';
+  for (let i = 0; i < dadosRetirar.length; i++) {
+    const d = dadosRetirar[i];
+    if (filtroUnidadeSetor && !normalizar(d.unidadeSetor).includes(normalizar(filtroUnidadeSetor))) continue;
+    const cls = d.status === 'RETIRADO' ? 'retirado' : '';
+    html += `<tr class="${cls}" data-i="${i}"><td>${d.cod}</td><td>${d.pat}</td><td>${d.descricao}</td><td>${d.local}</td><td>${d.unidadeSetor}</td><td>${d.status}</td></tr>`;
+  }
+  tbody.innerHTML = html;
+  tbody.querySelectorAll('tr').forEach(tr => {
+    tr.onclick = () => {
+      document.querySelectorAll('#tabRetirar tbody tr').forEach(r => r.classList.remove('selecionado'));
+      tr.classList.add('selecionado');
+      const d = dadosRetirar[+tr.dataset.i];
+      preencherRetirar(d);
+      retirarLinha = +tr.dataset.i + 2;
+      patNaoEncontrado = false;
+      document.getElementById('rDescricao').disabled = true;
+      window.scrollTo(0,0);
+    };
+  });
+}
+
+function filtrarPatrimonio() {
+  clearTimeout(timerFiltroPat);
+  timerFiltroPat = setTimeout(renderizarRetirar, 150);
+}
+
+function limparListaPatrimonio() {
+  renderizarRetirar();
+  mostrarMsg('Lista de Patrimônio limpa!', 'aviso');
+}
+
+function preencherRetirar(d) {
+  document.getElementById('rCod').value = d.cod;
+  document.getElementById('rDescricao').value = d.descricao;
+  document.getElementById('rLocal').value = d.local;
+  document.getElementById('rUnidadeSetor').value = d.unidadeSetor;
+  document.getElementById('rStatus').value = d.status;
+}
+
+function limparRetirar() {
+  const pb = document.getElementById('patBusca');
+  if (pb) pb.value = '';
+  document.getElementById('rCod').value = '';
+  document.getElementById('rPat').value = '';
+  document.getElementById('rDescricao').value = '';
+  document.getElementById('rLocal').value = '';
+  document.getElementById('rStatus').value = '';
+  document.getElementById('rDescricao').disabled = true;
+  retirarLinha = -1;
+  patNaoEncontrado = false;
+  document.querySelectorAll('#tabRetirar tbody tr').forEach(r => r.classList.remove('selecionado'));
+  document.getElementById('rPat').focus();
+  renderizarRetirar();
+}
+
+async function atualizarRetirar() {
+  if (!navigator.onLine) {
+    mostrarMsg('Você está offline! Mostrando dados salvos de Retirar.', 'erro');
+    const salvo = localStorage.getItem('retirar_dados');
+    if (salvo) {
+      dadosRetirar = JSON.parse(salvo);
+      renderizarRetirar();
+    }
+    return;
+  }
+  mostrarMsg('Buscando dados de Retirar...', 'aviso');
+  try {
+    const res = await fetch(URL + "?acao=listarRetirar", { cache: 'no-store' });
+    const json = await res.json();
+    dadosRetirar = json.slice(1).map(r => ({
+      cod: formatarCod(r[0] || ''),
+      pat: String(r[1] || '').trim(),
+      descricao: maiusculo(r[2] || ''),
+      local: maiusculo(r[3] || ''),
+      unidadeSetor: maiusculo(r[4] || ''),
+      status: maiusculo(r[5] || '')
+    }));
+    localStorage.setItem('retirar_dados', JSON.stringify(dadosRetirar));
+    renderizarRetirar();
+    mostrarMsg('Lista Retirar atualizada! ' + dadosRetirar.length + ' registros.', 'sucesso');
+  } catch(e) {
+    mostrarMsg('Erro ao buscar Retirar. Verifica a aba RETIRAR na planilha.', 'erro');
+    const salvo = localStorage.getItem('retirar_dados');
+    if (salvo) {
+      dadosRetirar = JSON.parse(salvo);
+      renderizarRetirar();
+    }
+  }
+}
+
+async function buscarPat() {
+  const pat = document.getElementById('patBusca').value.trim();
+  if (!pat) return mostrarMsg('Digite o PAT!', 'erro');
+  if (dadosRetirar.length === 0) await atualizarRetirar();
+  const enc = dadosRetirar.find(d => normalizar(d.pat) === normalizar(pat));
+  if (!enc) {
+    patNaoEncontrado = true;
+    document.getElementById('rDescricao').disabled = false;
+    document.getElementById('rDescricao').focus();
+    return mostrarMsg('PAT não encontrado! Digite a DESCRIÇÃO e clique em RETIRAR para lançar novo item.', 'erro');
+  }
+  const idx = dadosRetirar.indexOf(enc);
+  preencherRetirar(enc);
+  retirarLinha = idx + 2;
+  patNaoEncontrado = false;
+  document.getElementById('rDescricao').disabled = true;
+  document.querySelectorAll('#tabRetirar tbody tr').forEach((tr, i) => {
+    tr.classList.toggle('selecionado', i === idx);
+  });
+  mostrarMsg('Item encontrado: ' + enc.pat, 'sucesso');
+}
+
+async function buscarPorUnidadeSetor(us) {
+  if (dadosRetirar.length === 0) await atualizarRetirar();
+  filtroUnidadeSetor = us;
+  renderizarRetirar();
+  const encs = dadosRetirar.filter(d => normalizar(d.unidadeSetor).includes(normalizar(us)));
+  if (encs.length === 0) {
+    filtroUnidadeSetor = '';
+    renderizarRetirar();
+    return mostrarMsg('Nenhum patrimônio encontrado para esta Unidade! Mostrando tudo.', 'aviso');
+  }
+  document.getElementById('rUnidadeSetor').value = us;
+  document.getElementById('rCod').value = '';
+  document.getElementById('rDescricao').value = '';
+  document.getElementById('rLocal').value = '';
+  document.getElementById('rStatus').value = '';
+  document.getElementById('rPat').value = '';
+  document.getElementById('rDescricao').disabled = true;
+  retirarLinha = -1;
+  patNaoEncontrado = false;
+  mostrarMsg(encs.length + ' patrimônio(s) encontrado(s) para ' + us + '!', 'sucesso');
+}
+
+async function retirarItem() {
+  const patDigitado = document.getElementById('rPat').value.trim();
+  const unidadeAtual = document.getElementById('rUnidadeSetor').value;
+  const codAtual = document.getElementById('rCod').value;
+  const descricaoAtual = document.getElementById('rDescricao').value;
+  const localAtual = document.getElementById('rLocal').value;
+  const statusAtual = document.getElementById('rStatus').value;
+  const linhaAtual = retirarLinha;
+  const eraNovo = patNaoEncontrado;
+  const filtroAtual = filtroUnidadeSetor;
+  document.getElementById('rCod').value = '';
+  document.getElementById('rPat').value = '';
+  document.getElementById('rDescricao').value = '';
+  document.getElementById('rLocal').value = '';
+  document.getElementById('rStatus').value = '';
+  document.getElementById('rUnidadeSetor').value = unidadeAtual;
+  document.getElementById('rDescricao').disabled = true;
+  const pb = document.getElementById('patBusca');
+  if (pb) pb.value = '';
+  retirarLinha = -1;
+  patNaoEncontrado = false;
+  document.querySelectorAll('#tabRetirar tbody tr').forEach(r => r.classList.remove('selecionado'));
+  document.getElementById('rPat').focus();
+  if (eraNovo) {
+    if (!descricaoAtual.trim()) return mostrarMsg('Digite a DESCRIÇÃO do bem!', 'erro');
+    if (!patDigitado) return mostrarMsg('Digite o PAT!', 'erro');
+    const novo = {
+      cod: formatarCod(codAtual),
+      pat: patDigitado,
+      descricao: maiusculo(descricaoAtual),
+      local: maiusculo(localAtual),
+      unidadeSetor: maiusculo(unidadeAtual),
+      status: 'RETIRADO'
+    };
+    const params = { acao: "salvarRetirar", cod: novo.cod, pat: novo.pat, descricao: novo.descricao, local: novo.local, unidadeSetor: novo.unidadeSetor, status: novo.status };
+    if (!navigator.onLine) {
+      dadosRetirar.push(novo);
+      localStorage.setItem('retirar_dados', JSON.stringify(dadosRetirar));
+      filtroUnidadeSetor = filtroAtual;
+      renderizarRetirar();
+      const f = getFila(); f.push({ params }); salvarFila(f);
+      atualizarAvisoPendente();
+      mostrarMsg('Novo item lançado offline como RETIRADO!', 'aviso');
+      return;
+    }
+    await fetch(URL + "?" + new URLSearchParams(params).toString());
+    dadosRetirar.push(novo);
+    localStorage.setItem('retirar_dados', JSON.stringify(dadosRetirar));
+    filtroUnidadeSetor = filtroAtual;
+    renderizarRetirar();
+    mostrarMsg('Novo item lançado como RETIRADO com sucesso!', 'sucesso');
+    return;
+  }
+  if (linhaAtual === -1) return mostrarMsg('Selecione um item ou digite o PAT primeiro!', 'erro');
+  if (statusAtual === 'RETIRADO') return mostrarMsg('Este item já está RETIRADO!', 'aviso');
+  const idx = linhaAtual - 2;
+  if (!navigator.onLine) {
+    if (dadosRetirar[idx]) {
+      dadosRetirar[idx].status = 'RETIRADO';
+      localStorage.setItem('retirar_dados', JSON.stringify(dadosRetirar));
+      filtroUnidadeSetor = filtroAtual;
+      renderizarRetirar();
+    }
+    const f = getFila();
+    f.push({ params: { acao: "retirarMarcar", linha: linhaAtual } });
+    salvarFila(f);
+    atualizarAvisoPendente();
+    mostrarMsg('Marcado como RETIRADO offline!', 'aviso');
+    return;
+  }
+  await fetch(URL + "?" + new URLSearchParams({ acao: "retirarMarcar", linha: linhaAtual }).toString());
+  if (dadosRetirar[idx]) {
+    dadosRetirar[idx].status = 'RETIRADO';
+    localStorage.setItem('retirar_dados', JSON.stringify(dadosRetirar));
+    filtroUnidadeSetor = filtroAtual;
+    renderizarRetirar();
+  }
+  mostrarMsg('Item marcado como RETIRADO com sucesso!', 'sucesso');
+}
+
+atualizarRetirar();
+
+// ===== BUSCA AUTOMÁTICA POR PAT - 5 DÍGITOS =====
+async function buscarPatAutomatico() {
+  const pat = document.getElementById('rPat').value.trim();
+  if (pat.length !== 5) return;
+  if (dadosRetirar.length === 0) await atualizarRetirar();
+  const enc = dadosRetirar.find(d => normalizar(d.pat) === normalizar(pat));
+  if (!enc) {
+    patNaoEncontrado = true;
+    document.getElementById('rDescricao').disabled = false;
+    document.getElementById('rDescricao').focus();
+    mostrarMsg('PAT não encontrado! Digite a DESCRIÇÃO e clique em RETIRAR para lançar novo item.', 'erro');
+    return;
+  }
+  const idx = dadosRetirar.indexOf(enc);
+  preencherRetirar(enc);
+  retirarLinha = idx + 2;
+  patNaoEncontrado = false;
+  document.getElementById('rDescricao').disabled = true;
+  document.querySelectorAll('#tabRetirar tbody tr').forEach((tr, i) => {
+    tr.classList.toggle('selecionado', i === idx);
+  });
+  mostrarMsg('Item encontrado: ' + enc.pat, 'sucesso');
+}
+
+// Liga o PAT pra buscar sozinho
+document.getElementById('rPat').addEventListener('input', function() {
+  this.value = this.value.replace(/\D/g, '').slice(0, 5);
+  if (this.value.length === 5) buscarPatAutomatico();
+});
