@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#007bff">
 </head>
 <body>
-
+<div class="container" style="margin:0 !important;max-width:800px;width:100%">
 <h2>CRONOGRAMA</h2>
 
 <div id="avisoOnline" class="aviso" style="display:none">Você voltou online! Clique em ATUALIZAR para buscar novos dados.</div>
@@ -77,11 +77,11 @@
     </div>
     <div>
       <label>Pesquisar Turno</label>
-      <input id="pesqTurno" placeholder="Ex: Manhã..." oninput="filtrar()">
+      <input id="pesqTurno" placeholder="Ex: MANHA..." oninput="filtrar()">
     </div>
     <div>
       <label>Pesquisar Setor</label>
-      <input id="pesqSetor" placeholder="Ex: Enfermagem..." oninput="filtrar()">
+      <input id="pesqSetor" placeholder="Ex: 2" oninput="filtrar()">
     </div>
   </div>
   <div class="btns">
@@ -106,4 +106,4 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 </body>
-</html>S
+</html>
