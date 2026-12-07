@@ -2,6 +2,8 @@ const URL = "https://script.google.com/macros/s/AKfycbzCJS3wEeaDALmBoWv-u29h0UKN
 let dados = [];
 let editIndex = -1;
 let editLinha = -1;
+let ultimoHash = '';
+let timerFiltro;
 const QUEUE_KEY = 'scolp_fila_offline';
 
 function mostrarMsg(texto, tipo = 'sucesso') {
@@ -60,51 +62,45 @@ function renderizar() {
   const qTurno = normalizar(document.getElementById('pesqTurno').value);
   const qSetor = normalizar(document.getElementById('pesqSetor').value);
   const tbody = document.querySelector('#tab tbody');
-  tbody.innerHTML = '';
-  dados.forEach((d, i) => {
-    if (qUnidade && !normalizar(d.unidade).includes(qUnidade)) return;
-    if (qTurno && !normalizar(d.turno).includes(qTurno)) return;
-    if (qSetor && !normalizar(d.setor).includes(qSetor)) return;
-    const tr = document.createElement('tr');
+  let html = '';
+  for (let i = 0; i < dados.length; i++) {
+    const d = dados[i];
+    if (qUnidade && !normalizar(d.unidade).includes(qUnidade)) continue;
+    if (qTurno && !normalizar(d.turno).includes(qTurno)) continue;
+    if (qSetor && !normalizar(d.setor).includes(qSetor)) continue;
     const dataBR = d.data ? d.data.split('-').reverse().join('/') : '';
-    const codFmt = formatarCod(d.cod);
-    const unidadeFmt = maiusculo(d.unidade);
-    const respFmt = maiusculo(d.responsavel);
-    const turnoFmt = maiusculo(d.turno);
-    const okFmt = maiusculo(d.ok);
-    const setorFmt = formatarSetor(d.setor);
-    const retiradoFmt = maiusculo(d.retirado || '');
-     if (retiradoFmt === 'PENDENTE') {
-      tr.classList.add('pendente');
-    } else if (retiradoFmt === 'RETIRADO') {
-      tr.classList.add('retirado');
-    } else {
-      tr.classList.add('normal');
-    }
-    tr.innerHTML = `<td><input type="checkbox" onchange="this.closest('tr').classList.toggle('marcado', this.checked)"></td><td class="cod">${codFmt}</td><td>${unidadeFmt}</td><td>${respFmt}</td><td class="data">${dataBR}</td><td>${turnoFmt}</td><td>${okFmt}</td><td class="setor">${setorFmt}</td><td>${retiradoFmt}</td>`;
+    const cls = d.retirado === 'PENDENTE' ? 'pendente' : d.retirado === 'RETIRADO' ? 'retirado' : 'normal';
+    html += `<tr class="${cls}" data-i="${i}"><td><input type="checkbox" onchange="this.closest('tr').classList.toggle('marcado', this.checked)"></td><td class="cod">${d.cod}</td><td>${d.unidade}</td><td>${d.responsavel}</td><td class="data">${dataBR}</td><td>${d.turno}</td><td>${d.ok}</td><td class="setor">${d.setor}</td><td>${d.retirado}</td></tr>`;
+  }
+  tbody.innerHTML = html;
+  tbody.querySelectorAll('tr').forEach(tr => {
     tr.onclick = (e) => {
       if (e.target.type === 'checkbox') return;
       document.querySelectorAll('#tab tbody tr').forEach(r => r.classList.remove('selecionado'));
       tr.classList.add('selecionado');
-      document.getElementById('cod').value = codFmt;
-      document.getElementById('unidade').value = unidadeFmt;
-      document.getElementById('responsavel').value = respFmt;
+      const d = dados[+tr.dataset.i];
+      document.getElementById('cod').value = d.cod;
+      document.getElementById('unidade').value = d.unidade;
+      document.getElementById('responsavel').value = d.responsavel;
       document.getElementById('data').value = d.data;
-      document.getElementById('turno').value = turnoFmt;
-      document.getElementById('ok').value = okFmt;
-      document.getElementById('setor').value = setorFmt;
-      document.getElementById('retirado').value = retiradoFmt;
-      editIndex = i;
-      editLinha = i + 2;
+      document.getElementById('turno').value = d.turno;
+      document.getElementById('ok').value = d.ok;
+      document.getElementById('setor').value = d.setor;
+      document.getElementById('retirado').value = d.retirado;
+      editIndex = +tr.dataset.i;
+      editLinha = editIndex + 2;
       window.scrollTo(0,0);
     };
-    tbody.appendChild(tr);
   });
 }
-function filtrar() { renderizar(); }
+function filtrar() {
+  clearTimeout(timerFiltro);
+  timerFiltro = setTimeout(renderizar, 150);
+}
 function limparLista() {
   dados = [];
-  document.querySelector('#tab tbody').innerHTML = '';
+  salvarLocal();
+  renderizar();
   document.getElementById('pesqUnidade').value = '';
   document.getElementById('pesqTurno').value = '';
   document.getElementById('pesqSetor').value = '';
@@ -139,8 +135,14 @@ async function atualizar() {
     if (!ok) return;
   }
   mostrarMsg('Buscando dados...', 'aviso');
-  const res = await fetch(URL);
+  const res = await fetch(URL, { cache: 'no-store' });
   const json = await res.json();
+  const hash = json.length + '-' + (json[json.length-1]?.join('') || '');
+  if (hash === ultimoHash) {
+    mostrarMsg('Dados já estão atualizados!', 'sucesso');
+    return;
+  }
+  ultimoHash = hash;
   dados = json.slice(1).map(r => {
     let data = r[3] || '';
     if (String(data).includes('T')) data = String(data).split('T')[0];
@@ -160,11 +162,11 @@ async function atualizar() {
     };
   });
   salvarLocal();
-  renderizar();
+  requestAnimationFrame(() => renderizar());
   document.getElementById('avisoOffline').style.display = 'none';
   document.getElementById('avisoOnline').style.display = 'none';
   atualizarAvisoPendente();
-  mostrarMsg('Dados atualizados com sucesso! ' + dados.length + ' registros.', 'sucesso');
+  mostrarMsg('Dados atualizados! ' + dados.length + ' registros.', 'sucesso');
 }
 async function salvar() {
   const unidade = document.getElementById('unidade').value;
