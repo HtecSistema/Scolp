@@ -63,6 +63,9 @@ tr.selecionado { background: #d0e7ff; }
   .linha3 { grid-template-columns: 1fr; }
   .linha4 { grid-template-columns: 1fr 1fr; }
   .btns { grid-template-columns: 1fr 1fr; }
+  .container { max-width: 100%; }
+  .list-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  #tab, #tabRetirar { min-width: 600px; }
 }
 .msg-sistema {
   position: fixed;
