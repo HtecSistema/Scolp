@@ -63,6 +63,7 @@ function renderizar() {
   const qData = normalizar(document.getElementById('pesqData').value);
   const qSetor = normalizar(document.getElementById('pesqSetor').value);
   const qConfirma = normalizar(document.getElementById('pesqConfirma').value);
+  const qRetirado = normalizar(document.getElementById('pesqRetirado').value);
   const tbody = document.querySelector('#tab tbody');
   const marcados = JSON.parse(localStorage.getItem('marcados') || '[]');
   let html = '';
@@ -73,6 +74,7 @@ function renderizar() {
     if (qData && !normalizar(d.data.split('-').reverse().join('/')).includes(qData)) continue;
     if (qSetor && !normalizar(d.setor).includes(qSetor)) continue;
     if (qConfirma && !normalizar(d.ok).includes(qConfirma)) continue;
+    if (qRetirado && !normalizar(d.retirado).includes(qRetirado)) continue;
     const dataBR = d.data ? d.data.split('-').reverse().join('/') : '';
     const cls = d.retirado === 'PENDENTE' ? 'pendente' : d.retirado === 'RETIRADO' ? 'retirado' : 'normal';
     const checked = marcados.includes(d.cod) ? 'checked' : '';
@@ -137,6 +139,7 @@ function limparLista() {
   document.getElementById('pesqSetor').value = '';
   document.getElementById('pesqConfirma').value = '';
   mostrarMsg('Lista limpa com sucesso!', 'aviso');
+  document.getElementById('pesqRetirado').value = '';
 }
 async function sincronizarFila() {
   const fila = getFila();
