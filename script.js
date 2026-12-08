@@ -62,6 +62,7 @@ function renderizar() {
   const qUnidade = normalizar(document.getElementById('pesqUnidade').value);
   const qData = normalizar(document.getElementById('pesqData').value);
   const qSetor = normalizar(document.getElementById('pesqSetor').value);
+  const qConfirma = normalizar(document.getElementById('pesqConfirma').value);
   const tbody = document.querySelector('#tab tbody');
   const marcados = JSON.parse(localStorage.getItem('marcados') || '[]');
   let html = '';
@@ -71,7 +72,7 @@ function renderizar() {
     if (qUnidade && !normalizar(d.unidade).includes(qUnidade)) continue;
     if (qData && !normalizar(d.data.split('-').reverse().join('/')).includes(qData)) continue;
     if (qSetor && !normalizar(d.setor).includes(qSetor)) continue;
-
+    if (qConfirma && !normalizar(d.ok).includes(qConfirma)) continue;
     const dataBR = d.data ? d.data.split('-').reverse().join('/') : '';
     const cls = d.retirado === 'PENDENTE' ? 'pendente' : d.retirado === 'RETIRADO' ? 'retirado' : 'normal';
     const checked = marcados.includes(d.cod) ? 'checked' : '';
@@ -116,8 +117,10 @@ function marcarFeito(el, cod) {
     el.closest('tr').classList.add('marcado');
     mostrarMsg('Marcado como feito: ' + cod, 'sucesso');
   } else {
-    el.checked = true;
-    mostrarMsg('Este item já foi marcado e não pode desmarcar!', 'aviso');
+    marcados = marcados.filter(c => c !== cod);
+    localStorage.setItem('marcados', JSON.stringify(marcados));
+    el.closest('tr').classList.remove('marcado');
+    mostrarMsg('Desmarcado: ' + cod, 'aviso');
   }
 }
 
@@ -130,8 +133,9 @@ function limparLista() {
   salvarLocal();
   renderizar();
   document.getElementById('pesqUnidade').value = '';
-    document.getElementById('pesqData').value = '';
+  document.getElementById('pesqData').value = '';
   document.getElementById('pesqSetor').value = '';
+  document.getElementById('pesqConfirma').value = '';
   mostrarMsg('Lista limpa com sucesso!', 'aviso');
 }
 async function sincronizarFila() {
@@ -293,6 +297,7 @@ function irParaPatrimonio() {
 }
 
 let dadosRetirar = [];
+let dadosProduto = [];
 let retirarLinha = -1;
 let timerFiltroPat;
 let filtroUnidadeSetor = '';
@@ -305,7 +310,10 @@ function renderizarRetirar() {
     const d = dadosRetirar[i];
     if (filtroUnidadeSetor && !normalizar(d.unidadeSetor).includes(normalizar(filtroUnidadeSetor))) continue;
     const cls = d.status === 'RETIRADO' ? 'retirado' : '';
-    html += `<tr class="${cls}" data-i="${i}"><td>${d.cod}</td><td>${d.pat}</td><td>${d.descricao}</td><td>${d.local}</td><td>${d.unidadeSetor}</td><td>${d.status}</td><td>${d.insercao || ''}</td></tr>`;
+    const marcadosRetirar = JSON.parse(localStorage.getItem('marcadosRetirar') || '[]');
+    const checked = marcadosRetirar.includes(d.pat) ? 'checked' : '';
+    const clsMarcado = marcadosRetirar.includes(d.pat) ? 'marcado' : '';
+    html += `<tr class="${cls} ${clsMarcado}" data-i="${i}"><td><input type="checkbox" ${checked} onchange="marcarFeitoRetirar(this, '${d.pat}')"></td><td>${d.cod}</td><td>${d.pat}</td><td>${d.descricao}</td><td>${d.local}</td><td>${d.unidadeSetor}</td><td>${d.status}</td><td>${d.insercao || ''}</td></tr>`;
   }
   tbody.innerHTML = html;
   tbody.querySelectorAll('tr').forEach(tr => {
@@ -401,7 +409,7 @@ async function buscarPat() {
     patNaoEncontrado = true;
     document.getElementById('rDescricao').disabled = false;
     document.getElementById('rDescricao').focus();
-    return mostrarMsg('PAT não encontrado! Digite a DESCRIÇÃO e clique em RETIRAR para lançar novo item.', 'erro');
+    return mostrarMsg('PAT não encontrado! Digite a DESCRIÇÃO clique em RETIRAR para lançar novo item.', 'erro');
   }
   const idx = dadosRetirar.indexOf(enc);
   preencherRetirar(enc);
@@ -462,16 +470,18 @@ async function retirarItem() {
   if (eraNovo) {
     if (!descricaoAtual.trim()) return mostrarMsg('Digite a DESCRIÇÃO do bem!', 'erro');
     if (!patDigitado) return mostrarMsg('Digite o PAT!', 'erro');
+
     const novo = {
-      cod: formatarCod(codAtual),
+      cod: '0000',
       pat: patDigitado,
       descricao: maiusculo(descricaoAtual),
-      local: maiusculo(localAtual),
+      local: '',
       unidadeSetor: maiusculo(unidadeAtual),
       status: 'RETIRADO',
       insercao: 'INSERÇÃO NOVO'
     };
-    const params = { acao: "salvarRetirar", cod: novo.cod, pat: novo.pat, descricao: novo.descricao, local: novo.local, unidadeSetor: novo.unidadeSetor, status: novo.status, insercao: novo.insercao };
+
+    const params = { acao: "salvarRetirar", cod: novo.cod, pat: novo.pat, descricao: novo.descricao, local: novo.local, unidadeSetor: novo.unidadeSetor, status: novo.status, insercao: novo.insercao, linhaAntiga: linhaAtual };
     if (!navigator.onLine) {
       dadosRetirar.push(novo);
       localStorage.setItem('retirar_dados', JSON.stringify(dadosRetirar));
@@ -482,14 +492,18 @@ async function retirarItem() {
       mostrarMsg('Novo item lançado offline como RETIRADO!', 'aviso');
       return;
     }
+
     await fetch(URL + "?" + new URLSearchParams(params).toString());
+    if (linhaAtual !== -1 && linhaAtual > 1) {
+      dadosRetirar.splice(linhaAtual - 2, 1);
+      }
     dadosRetirar.push(novo);
     localStorage.setItem('retirar_dados', JSON.stringify(dadosRetirar));
     filtroUnidadeSetor = filtroAtual;
     renderizarRetirar();
     mostrarMsg('Novo item lançado como RETIRADO com sucesso!', 'sucesso');
     return;
-  }
+      }
   if (linhaAtual === -1) return mostrarMsg('Selecione um item ou digite o PAT primeiro!', 'erro');
   if (statusAtual === 'RETIRADO') return mostrarMsg('Este item já está RETIRADO!', 'aviso');
   const idx = linhaAtual - 2;
@@ -527,7 +541,7 @@ function formatarPat(pat) {
 
 function confirmarSistema(texto, callback) {
   const modal = document.getElementById('modalConfirm');
-  document.getElementById('modalTexto').textContent = texto;
+  document.getElementById('modalTexto').innerHTML = texto.replace(/\n/g, '<br>');
   modal.style.display = 'flex';
   document.getElementById('modalSim').onclick = () => {
     modal.style.display = 'none';
@@ -539,31 +553,42 @@ function confirmarSistema(texto, callback) {
   };
 }
 
-function desmarcarTudo() {
-  confirmarSistema('Quer desmarcar TODOS os itens?', (ok) => {
-    if (!ok) return;
-    localStorage.removeItem('marcados');
-    renderizar();
-    mostrarMsg('Todos os itens foram desmarcados!', 'aviso');
-  });
-}
-
 async function buscarPatAutomatico() {
   let pat = document.getElementById('rPat').value.trim();
-  if (pat.length !== 5) return;
+  if (pat.length < 4) return;
   pat = pat.padStart(5, '0');
-  if (dadosRetirar.length === 0) await atualizarRetirar();
+
+  if (dadosRetirar.length === 0) {
+    const salvo = localStorage.getItem('retirar_dados');
+    if (salvo) { dadosRetirar = JSON.parse(salvo); renderizarRetirar(); }
+    else await atualizarRetirar();
+  }
 
   let enc = dadosRetirar.find(d => formatarPat(d.pat) === pat && normalizar(d.unidadeSetor) === normalizar(filtroUnidadeSetor));
   
   if (!enc) {
     const encGeral = dadosRetirar.find(d => formatarPat(d.pat) === pat);
     if (encGeral) {
-      confirmarSistema(`Item não pertence a este setor!\n\nPAT: ${encGeral.pat}\nDESCRIÇÃO: ${encGeral.descricao}\nSETOR ATUAL: ${encGeral.unidadeSetor}\n\nQuer localizar para inserir no setor ${filtroUnidadeSetor}?`, (quer) => {
+
+      confirmarSistema(`O item não pertence a este setor!\n\nPatrimonio: <b style="color:red">${encGeral.pat}</b>\nDescrição: <b style="color:red">${encGeral.descricao}</b>\nSetor Atual: <b style="color:red">${encGeral.unidadeSetor}</b>\n\n<b>Queres localiza-lo para inserir no novo setor ${filtroUnidadeSetor} e retira-lo ?</b>`, async (quer) => {
+     
         if (quer) {
+          let produto = encGeral.descricao;
+          const encProd = dadosProduto.find(p => formatarPat(p.pat) === pat);
+          if (encProd) produto = encProd.descricao;
+          else if (navigator.onLine) {
+            try {
+              const res = await fetch(URL + "?acao=buscarProduto&pat=" + encGeral.pat);
+              const json = await res.json();
+              if (json.produto) produto = json.produto;
+            } catch(e) {}
+          }
           preencherRetirar(encGeral);
+          document.getElementById('rDescricao').value = maiusculo(produto);
+          document.getElementById('rLocal').value = '';
           document.getElementById('rUnidadeSetor').value = filtroUnidadeSetor;
-          retirarLinha = -1;
+          const idxGeral = dadosRetirar.findIndex(d => formatarPat(d.pat) === formatarPat(encGeral.pat) && normalizar(d.unidadeSetor) === normalizar(encGeral.unidadeSetor));
+          retirarLinha = idxGeral + 2;
           patNaoEncontrado = true;
           document.getElementById('rDescricao').disabled = false;
           document.getElementById('rDescricao').focus();
@@ -572,12 +597,23 @@ async function buscarPatAutomatico() {
           mostrarMsg('Item não pertence a este setor!', 'erro');
         }
       });
+
       return;
     }
     patNaoEncontrado = true;
     document.getElementById('rDescricao').disabled = false;
     document.getElementById('rDescricao').focus();
     mostrarMsg('PAT não encontrado! Digite a DESCRIÇÃO e clique em RETIRAR para lançar novo item.', 'erro');
+    const encProd = dadosProduto.find(p => formatarPat(p.pat) === pat);
+    if (encProd) {
+      document.getElementById('rDescricao').value = encProd.descricao;
+    } else if (navigator.onLine) {
+      try {
+        const res = await fetch(URL + "?acao=buscarProduto&pat=" + pat);
+        const json = await res.json();
+        if (json.produto) document.getElementById('rDescricao').value = maiusculo(json.produto);
+      } catch(e) {}
+    }
     return;
   }
 
@@ -594,5 +630,57 @@ async function buscarPatAutomatico() {
 
 document.getElementById('rPat').addEventListener('input', function() {
   this.value = this.value.replace(/\D/g, '').slice(0, 5);
-  if (this.value.length >= 4) buscarPatAutomatico();
+  if (this.value.length === 5) buscarPatAutomatico();
 });
+
+function marcarFeitoRetirar(el, pat) {
+  let marcados = JSON.parse(localStorage.getItem('marcadosRetirar') || '[]');
+  if (!marcados.includes(pat)) {
+    marcados.push(pat);
+    localStorage.setItem('marcadosRetirar', JSON.stringify(marcados));
+    el.closest('tr').classList.add('marcado');
+    mostrarMsg('Marcado como feito: ' + pat, 'sucesso');
+  } else {
+    marcados = marcados.filter(p => p !== pat);
+    localStorage.setItem('marcadosRetirar', JSON.stringify(marcados));
+    el.closest('tr').classList.remove('marcado');
+    mostrarMsg('Desmarcado: ' + pat, 'aviso');
+  }
+}
+
+function marcarTodosRetirar(marcado) {
+  document.querySelectorAll('#tabRetirar tbody input[type=checkbox]').forEach(c => {
+    c.checked = marcado;
+    c.closest('tr').classList.toggle('marcado', marcado);
+  });
+}
+
+async function atualizarProduto() {
+  if (!navigator.onLine) {
+    mostrarMsg('Você está offline! Mostrando Produto salvo.', 'erro');
+    const salvo = localStorage.getItem('produto_dados');
+    if (salvo) {
+      dadosProduto = JSON.parse(salvo);
+    }
+    return;
+  }
+  mostrarMsg('Buscando Produto...', 'aviso');
+  try {
+    const res = await fetch(URL + "?acao=listarProduto", { cache: 'no-store' });
+    const json = await res.json();
+    dadosProduto = json.slice(1).map(r => ({
+      pat: formatarPat(r[1] || ''),
+      descricao: maiusculo(r[2] || '')
+    }));
+    localStorage.setItem('produto_dados', JSON.stringify(dadosProduto));
+    mostrarMsg('Produto atualizado! ' + dadosProduto.length + ' registros.', 'sucesso');
+  } catch(e) {
+    mostrarMsg('Erro ao buscar Produto.', 'erro');
+    const salvo = localStorage.getItem('produto_dados');
+    if (salvo) dadosProduto = JSON.parse(salvo);
+  }
+}
+
+// Carrega do aparelho quando abre
+const salvoProd = localStorage.getItem('produto_dados');
+if (salvoProd) dadosProduto = JSON.parse(salvoProd);
