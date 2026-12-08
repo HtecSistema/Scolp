@@ -74,8 +74,8 @@
     </div>
   </div>
 
-  <div class="card">
-    <div class="linha3">
+    <div class="card">
+    <div class="linha4">
       <div>
         <label>Pesquisar Unidade</label>
         <input id="pesqUnidade" placeholder="Ex: PSF..." oninput="filtrar()">
@@ -88,10 +88,10 @@
         <label>Pesquisar Setor</label>
         <input id="pesqSetor" placeholder="Ex: 2" oninput="filtrar()">
       </div>
-    </div>
-    <div class="btns">
-      <button class="btn-limpar" onclick="limparLista()">Limpar Lista</button>
-<button class="btn-limpar" onclick="desmarcarTudo()">Desmarcar Todos</button>
+      <div>
+        <label>Pesquisar Confirma</label>
+        <input id="pesqConfirma" placeholder="Ex: SIM" oninput="filtrar()">
+      </div>
     </div>
   </div>
 
@@ -101,6 +101,11 @@
       <tbody></tbody>
     </table>
   </div>
+
+  <div style="margin-top:8px; font-size:13px; display:flex; gap:15px;">
+    <span><b style="color:red">■</b> Tem patrimônio pra retirar</span>
+    <span><b style="color:black">■</b> Não tem patrimônio pra retirar</span>
+  </div>
 </div>
 
 <!-- ABA PATRIMÔNIO -->
@@ -108,7 +113,7 @@
   <div class="card">
     <div style="display:flex; gap:10px;">
       <div style="width:120px; flex-shrink:0;">
-        <label>PAT</label>
+        <label>PATRIMONIO</label>
 <input id="rPat" placeholder="PAT" maxlength="5" inputmode="numeric">
 
       </div>
@@ -144,6 +149,7 @@
       <button class="btn-salvar" onclick="retirarItem()">RETIRAR</button>
       <button class="btn-limpar" onclick="limparRetirar()">Limpar</button>
       <button class="btn-atualizar" onclick="atualizarRetirar()">Atualizar Lista</button>
+      <!-- <button onclick="atualizarProduto()">Atualizar Produto</button> --> 
     </div>
   </div>
 
@@ -152,10 +158,11 @@
     <input id="patBusca" placeholder="Digite o PAT e pressione Enter" onkeydown="if(event.key==='Enter') buscarPat()">
   </div>
 
-  <div class="list-wrap" id="listaRetirar" style="margin-top:10px">
+ <div class="list-wrap" id="listaRetirar" style="margin-top:10px">
     <table id="tabRetirar">
       <thead>
         <tr>
+          <th><input type="checkbox" id="chkTodosRetirar" onclick="marcarTodosRetirar(this.checked)"></th>
           <th>COD</th>
           <th>PAT</th>
           <th>DESCRIÇÃO DO BEM</th>
@@ -168,7 +175,6 @@
       <tbody></tbody>
     </table>
   </div>
-</div>
 
 <div id="msgSistema" class="msg-sistema" style="display:none"></div>
 
