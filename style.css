@@ -57,9 +57,10 @@ tr.selecionado { background: #d0e7ff; }
 .aviso { background: #fff3cd; color: #856404; padding: 10px; border-radius: 8px; margin-bottom: 10px; text-align: center; font-weight: bold; }
 .aviso-off { background: #f8d7da; color: #721c24; padding: 10px; border-radius: 8px; margin-bottom: 10px; text-align: center; font-weight: bold; }
 #avisoPendente { background: #ff9800; color: #fff; padding: 10px; border-radius: 8px; margin-bottom: 10px; text-align: center; font-weight: bold; }
+
 @media (max-width: 700px) {
-  .linha5 { grid-template-columns: 1fr 1fr; }
-  .linha6 { grid-template-columns: 1fr 1fr; }
+  .btns { grid-template-columns: 1fr 1fr 1fr; }
+  .btns-retirar { grid-template-columns: 1fr 1fr 1fr 1fr; }
   .linha3 { grid-template-columns: 1fr; }
   .linha4 { grid-template-columns: 1fr 1fr; }
   .btns { grid-template-columns: 1fr 1fr; }
