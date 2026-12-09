@@ -101,6 +101,9 @@ function renderizar() {
       document.getElementById('retirado').value = d.retirado;
       editIndex = +tr.dataset.i;
       editLinha = editIndex + 2;
+      if (document.getElementById('chkEditar').checked) {
+        return;
+      }
       if (d.ok === 'NTI') {
         mostrarMsg('NAO TEM INSERVIVEL PARA RETIRAR', 'erro');
         return;
@@ -203,9 +206,11 @@ async function atualizar() {
   atualizarAvisoPendente();
   mostrarMsg('Dados atualizados! ' + dados.length + ' registros.', 'sucesso');
 }
+
 async function salvar() {
   const unidade = document.getElementById('unidade').value;
   if (!unidade) return mostrarMsg('Preencha a Unidade!', 'erro');
+  if (editLinha === -1) gerarProximoCod();
   const novo = {
     cod: formatarCod(document.getElementById('cod').value),
     unidade: maiusculo(unidade),
@@ -252,6 +257,7 @@ async function salvar() {
   mostrarMsg('Salvo com sucesso!', 'sucesso');
   atualizar();
 }
+
 function limpar() {
   document.getElementById('cod').value = '';
   document.getElementById('unidade').value = '';
@@ -263,7 +269,16 @@ function limpar() {
   document.getElementById('retirado').value = '';
   editIndex = -1;
   editLinha = -1;
+  document.getElementById('unidade').disabled = true;
+  document.getElementById('responsavel').disabled = true;
+  document.getElementById('data').disabled = true;
+  document.getElementById('turno').disabled = true;
+  document.getElementById('ok').disabled = true;
+  document.getElementById('setor').disabled = true;
+  document.getElementById('retirado').disabled = true;
+  document.getElementById('cod').disabled = true;
 }
+
 function marcarTodos(marcado) {
   document.querySelectorAll('#tab tbody input[type=checkbox]').forEach(c => {
     c.checked = marcado;
@@ -316,7 +331,7 @@ function renderizarRetirar() {
     const marcadosRetirar = JSON.parse(localStorage.getItem('marcadosRetirar') || '[]');
     const checked = marcadosRetirar.includes(d.pat) ? 'checked' : '';
     const clsMarcado = marcadosRetirar.includes(d.pat) ? 'marcado' : '';
-    html += `<tr class="${cls} ${clsMarcado}" data-i="${i}"><td><input type="checkbox" ${checked} onchange="marcarFeitoRetirar(this, '${d.pat}')"></td><td>${d.cod}</td><td>${d.pat}</td><td>${d.descricao}</td><td>${d.local}</td><td>${d.unidadeSetor}</td><td>${d.status}</td><td>${d.insercao || ''}</td></tr>`;
+    html += `<tr class="${cls} ${clsMarcado}" data-i="${i}"><td><input type="checkbox" ${checked} onchange="marcarFeitoRetirar(this, '${d.pat}')"></td><td>${d.cod}</td><td>${d.pat}</td><td>${d.descricao}</td><td>${d.local}</td><td>${d.unidadeSetor}</td><td>${d.status}</td><td>${d.insercao || ''}</td><td>${d.data || ''}</td></tr>`;
   }
   tbody.innerHTML = html;
   tbody.querySelectorAll('tr').forEach(tr => {
@@ -381,15 +396,23 @@ async function atualizarRetirar() {
   try {
     const res = await fetch(URL + "?acao=listarRetirar", { cache: 'no-store' });
     const json = await res.json();
-    dadosRetirar = json.slice(1).map(r => ({
-      cod: formatarCod(r[0] || ''),
-      pat: formatarPat(r[1] || ''),
-      descricao: maiusculo(r[2] || ''),
-      local: maiusculo(r[3] || ''),
-      unidadeSetor: maiusculo(r[4] || ''),
-      status: maiusculo(r[5] || ''),
-      insercao: maiusculo(r[6] || '')
-    }));
+    dadosRetirar = json.slice(1).map(r => {
+      let data = r[7] || '';
+      if (String(data).includes('T')) {
+        const d = new Date(data);
+        data = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
+      }
+      return {
+        cod: formatarCod(r[0] || ''),
+        pat: formatarPat(r[1] || ''),
+        descricao: maiusculo(r[2] || ''),
+        local: maiusculo(r[3] || ''),
+        unidadeSetor: maiusculo(r[4] || ''),
+        status: maiusculo(r[5] || ''),
+        insercao: maiusculo(r[6] || ''),
+        data: data
+      };
+    });
     localStorage.setItem('retirar_dados', JSON.stringify(dadosRetirar));
     renderizarRetirar();
     mostrarMsg('Lista Retirar atualizada! ' + dadosRetirar.length + ' registros.', 'sucesso');
@@ -457,6 +480,8 @@ async function retirarItem() {
   const linhaAtual = retirarLinha;
   const eraNovo = patNaoEncontrado;
   const filtroAtual = filtroUnidadeSetor;
+  const hoje = new Date();
+  const dataHoje = String(hoje.getDate()).padStart(2, '0') + '/' + String(hoje.getMonth() + 1).padStart(2, '0') + '/' + hoje.getFullYear();
   document.getElementById('rCod').value = '';
   document.getElementById('rPat').value = '';
   document.getElementById('rDescricao').value = '';
@@ -481,10 +506,11 @@ async function retirarItem() {
       local: '',
       unidadeSetor: maiusculo(unidadeAtual),
       status: 'RETIRADO',
-      insercao: 'INSERÇÃO NOVO'
+      insercao: 'INSERÇÃO NOVO',
+      data: dataHoje
     };
 
-    const params = { acao: "salvarRetirar", cod: novo.cod, pat: novo.pat, descricao: novo.descricao, local: novo.local, unidadeSetor: novo.unidadeSetor, status: novo.status, insercao: novo.insercao, linhaAntiga: linhaAtual };
+    const params = { acao: "salvarRetirar", cod: novo.cod, pat: novo.pat, descricao: novo.descricao, local: novo.local, unidadeSetor: novo.unidadeSetor, status: novo.status, insercao: novo.insercao, data: novo.data, linhaAntiga: linhaAtual };
     if (!navigator.onLine) {
       dadosRetirar.push(novo);
       localStorage.setItem('retirar_dados', JSON.stringify(dadosRetirar));
@@ -687,3 +713,40 @@ async function atualizarProduto() {
 // Carrega do aparelho quando abre
 const salvoProd = localStorage.getItem('produto_dados');
 if (salvoProd) dadosProduto = JSON.parse(salvoProd);
+
+function liberarCampos(liberar) {
+  document.getElementById('unidade').disabled = !liberar;
+  document.getElementById('responsavel').disabled = !liberar;
+  document.getElementById('data').disabled = !liberar;
+  document.getElementById('turno').disabled = !liberar;
+  document.getElementById('ok').disabled = !liberar;
+  document.getElementById('setor').disabled = !liberar;
+  document.getElementById('retirado').disabled = !liberar;
+  document.getElementById('cod').disabled = true;
+  if (liberar) {
+    document.getElementById('unidade').focus();
+    gerarProximoCod();
+  } else {
+    document.getElementById('cod').value = '';
+    document.getElementById('unidade').value = '';
+    document.getElementById('responsavel').value = '';
+    document.getElementById('data').value = '';
+    document.getElementById('turno').value = '';
+    document.getElementById('ok').value = '';
+    document.getElementById('setor').value = '';
+    document.getElementById('retirado').value = '';
+    editIndex = -1;
+    editLinha = -1;
+  }
+}
+
+function gerarProximoCod() {
+  if (editLinha !== -1) return;
+  let maior = 0;
+  dados.forEach(d => {
+    const n = parseInt(d.cod, 10);
+    if (!isNaN(n) && n > maior) maior = n;
+  });
+  const proximo = String(maior + 1).padStart(4, '0');
+  document.getElementById('cod').value = proximo;
+}
