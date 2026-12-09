@@ -51,7 +51,7 @@ tr.selecionado { background: #d0e7ff; }
 #tab tbody tr:hover { background: #b3d9ff !important; cursor: pointer; }
 #tab tbody tr.marcado { background: #80bfff !important; }
 .linha5 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; gap: 6px; margin-top: 3px; }
-.linha6 { display: grid; grid-template-columns: 1.8fr 0.9fr 1.4fr 0.8fr 1fr; gap: 6px; margin-top: 3px; }
+.linha6 { display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 6px; margin-top: 3px; }
 .linha6 label { white-space: nowrap; font-size: 9px; }
 .linha6 select, .linha6 input { padding: 6px 8px; font-size: 13px; }
 .linha3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
@@ -203,8 +203,8 @@ button:active {
 }
 
 #cod {
-  width: 70px !important;
-  height: 28px !important;
+  width: 100% !important;
+  height: 32px !important;
   padding: 2px 6px !important;
   font-size: 13px !important;
   margin-top: 0 !important;
