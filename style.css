@@ -3,8 +3,6 @@ body { font-family: Arial, sans-serif; margin: 0; padding: 10px; background: #f5
 h2 { text-align: center; margin: 10px 0; }
 h3 { text-align: center; margin: 0 0 15px 0; font-size: 16px; }
 .container { margin: 0 !important; max-width: 800px; width: 100%; }
-/* ===== era esse card ===== */
-/* .card { background: white; padding: 10px; border-radius: 10px; margin-bottom: 15px; } */
 .card { background: transparent; padding: 0; margin-bottom: 10px; }
 label { font-weight: bold; display: block; margin-top: 3px; font-size: 10px; }
 input {
@@ -53,9 +51,14 @@ tr.selecionado { background: #d0e7ff; }
 .linha5 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; gap: 6px; margin-top: 3px; }
 .linha6 { display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 6px; margin-top: 3px; }
 .linha6 label { white-space: nowrap; font-size: 9px; }
-.linha6 select, .linha6 input { padding: 6px 8px; font-size: 13px; }
 .linha3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
 .linha4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 6px; }
+
+/* ===== SO O LAYOUT QUE VOCE PEDIU, SEM MEXER EM ALTURA ===== */
+.linha-resp { display: grid; grid-template-columns: 1fr 80px; gap: 6px; margin-top: 3px; }
+.linha2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 3px; }
+#cod { text-align: center; }
+
 .aviso { background: #fff3cd; color: #856404; padding: 10px; border-radius: 8px; margin-bottom: 10px; text-align: center; font-weight: bold; }
 .aviso-off { background: #f8d7da; color: #721c24; padding: 10px; border-radius: 8px; margin-bottom: 10px; text-align: center; font-weight: bold; }
 #avisoPendente { background: #ff9800; color: #fff; padding: 10px; border-radius: 8px; margin-bottom: 10px; text-align: center; font-weight: bold; }
@@ -200,14 +203,6 @@ button:active {
   height: 14px !important;
   margin: 0 !important;
   padding: 0 !important;
-}
-
-#cod {
-  width: 100% !important;
-  height: 32px !important;
-  padding: 2px 6px !important;
-  font-size: 13px !important;
-  margin-top: 0 !important;
 }
 
 .btn-devolver { background: #6f42c1; }
