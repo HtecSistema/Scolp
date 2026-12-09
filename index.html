@@ -27,30 +27,22 @@
       <label style="margin:0;">Unidade de Saude</label>
       <input type="checkbox" id="chkEditar" onchange="liberarCampos(this.checked)" style="width:14px; height:14px; margin:0;">
       <label for="chkEditar" style="margin:0; font-weight:bold;">Movimentação de Cadastro</label>
-      <div style="margin-left:auto; display:flex; align-items:center; gap:6px;">
-        <label style="margin:0;">Codigo</label>
-        <input id="cod" placeholder="0000" disabled style="width:70px; height:28px; padding:2px 6px; font-size:13px;">
-      </div>
     </div>
     <input id="unidade" placeholder="Ex: 0000 UNIDADE DE SAUDE" disabled>
   
     <label>Responsável</label>
     <input id="responsavel" placeholder="Nome do responsável" disabled>
-    <div class="linha5" style="display:flex; gap:8px;">
-      <div style="flex:1;">
+
+    <div class="linha6">
+      <div>
+        <label>Codigo</label>
+        <input id="cod" placeholder="0000" disabled>
+      </div>
+      <div>
         <label>Data Retirada</label>
         <input id="data" type="date" disabled>
       </div>
-      <div style="flex:1;">
-        <label>Turno</label>
-        <select id="turno" disabled>
-          <option value="">Selecione</option>
-          <option>MANHA</option>
-          <option>TARDE</option>
-          <option>NOITE</option>
-        </select>
-      </div>
-      <div style="flex:1;">
+      <div>
         <label>Confirmaçao Unid</label>
         <select id="ok">
           <option value="">Selecione</option>
@@ -59,11 +51,23 @@
           <option>NTI</option>
         </select>
       </div>
-      <div style="flex:1;">
+    </div>
+
+    <div class="linha6">
+      <div>
         <label>Setor</label>
         <input id="setor" placeholder="Digite o setor">
       </div>
-      <div style="flex:1;">
+      <div>
+        <label>Turno</label>
+        <select id="turno" disabled>
+          <option value="">Selecione</option>
+          <option>MANHA</option>
+          <option>TARDE</option>
+          <option>NOITE</option>
+        </select>
+      </div>
+      <div>
         <label>Retiraçao</label>
         <select id="retirado">
           <option value="">Selecione</option>
@@ -78,7 +82,7 @@
     <div class="btns">
       <button class="btn-salvar" onclick="salvar()">Salvar</button>
       <button class="btn-limpar" onclick="limpar()">Limpar</button>
-      <button class="btn-atualizar" onclick="atualizar()">Atualizarx</button>
+      <button class="btn-atualizar" onclick="atualizar()">Atualizar</button>
     </div>
   </div>
 
