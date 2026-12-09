@@ -539,6 +539,7 @@ async function retirarItem() {
   if (!navigator.onLine) {
     if (dadosRetirar[idx]) {
       dadosRetirar[idx].status = 'RETIRADO';
+      dadosRetirar[idx].data = dataHoje;
       localStorage.setItem('retirar_dados', JSON.stringify(dadosRetirar));
       filtroUnidadeSetor = filtroAtual;
       renderizarRetirar();
@@ -553,6 +554,7 @@ async function retirarItem() {
   await fetch(URL + "?" + new URLSearchParams({ acao: "retirarMarcar", linha: linhaAtual }).toString());
   if (dadosRetirar[idx]) {
     dadosRetirar[idx].status = 'RETIRADO';
+    dadosRetirar[idx].data = dataHoje;
     localStorage.setItem('retirar_dados', JSON.stringify(dadosRetirar));
     filtroUnidadeSetor = filtroAtual;
     renderizarRetirar();
@@ -621,7 +623,8 @@ async function buscarPatAutomatico() {
           patNaoEncontrado = true;
           document.getElementById('rDescricao').disabled = false;
           document.getElementById('rDescricao').focus();
-          mostrarMsg('Item localizado! Clique em RETIRAR para inserir neste setor.', 'aviso');
+          mostrarMsg('Item localizado! Salvando automaticamente...', 'aviso');
+          await retirarItem();
         } else {
           mostrarMsg('Item não pertence a este setor!', 'erro');
         }
@@ -654,7 +657,8 @@ async function buscarPatAutomatico() {
   document.querySelectorAll('#tabRetirar tbody tr').forEach((tr, i) => {
     tr.classList.toggle('selecionado', i === idx);
   });
-  mostrarMsg('Item encontrado: ' + enc.pat, 'sucesso');
+  mostrarMsg('Item encontrado: ' + enc.pat + ' - Salvando automaticamente...', 'sucesso');
+  await retirarItem();
 }
 
 document.getElementById('rPat').addEventListener('input', function() {
@@ -749,4 +753,45 @@ function gerarProximoCod() {
   });
   const proximo = String(maior + 1).padStart(4, '0');
   document.getElementById('cod').value = proximo;
+}
+
+async function devolverItem() {
+  if (retirarLinha === -1) return mostrarMsg('Selecione um item primeiro!', 'erro');
+  const idx = retirarLinha - 2;
+  if (!dadosRetirar[idx]) return mostrarMsg('Item não encontrado!', 'erro');
+  if (dadosRetirar[idx].status !== 'RETIRADO') return mostrarMsg('Este item já está PENDENTE!', 'aviso');
+
+  const item = dadosRetirar[idx];
+
+  confirmarSistema(`Queres devolver o item?\n\nPatrimonio: <b style="color:red">${item.pat}</b>\nDescrição: <b style="color:red">${item.descricao}</b>\nSetor: <b style="color:red">${item.unidadeSetor}</b>`, async (quer) => {
+    if (!quer) {
+      mostrarMsg('Devolução cancelada!', 'aviso');
+      return;
+    }
+
+    const hoje = new Date();
+    const dataHoje = String(hoje.getDate()).padStart(2, '0') + '/' + String(hoje.getMonth() + 1).padStart(2, '0') + '/' + hoje.getFullYear();
+
+    if (!navigator.onLine) {
+      dadosRetirar[idx].status = 'PENDENTE';
+      dadosRetirar[idx].data = dataHoje;
+      localStorage.setItem('retirar_dados', JSON.stringify(dadosRetirar));
+      renderizarRetirar();
+      const f = getFila();
+      f.push({ params: { acao: "devolverMarcar", linha: retirarLinha } });
+      salvarFila(f);
+      atualizarAvisoPendente();
+      mostrarMsg('Devolvido offline!', 'aviso');
+      limparRetirar();
+      return;
+    }
+
+    await fetch(URL + "?" + new URLSearchParams({ acao: "devolverMarcar", linha: retirarLinha }).toString());
+    dadosRetirar[idx].status = 'PENDENTE';
+    dadosRetirar[idx].data = dataHoje;
+    localStorage.setItem('retirar_dados', JSON.stringify(dadosRetirar));
+    renderizarRetirar();
+    mostrarMsg('Item devolvido com sucesso!', 'sucesso');
+    limparRetirar();
+  });
 }
