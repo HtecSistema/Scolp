@@ -1,4 +1,4 @@
-const CACHE = 'cronograma-v7';
+const CACHE = 'cronograma-v8';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './style.css', './script.js'])));
 });
