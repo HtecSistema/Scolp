@@ -499,8 +499,16 @@ async function retirarItem() {
     if (!descricaoAtual.trim()) return mostrarMsg('Digite a DESCRIÇÃO do bem!', 'erro');
     if (!patDigitado) return mostrarMsg('Digite o PAT!', 'erro');
 
+let maiorCod = 0;
+    dadosRetirar.forEach(d => {
+      const n = parseInt(d.cod, 10);
+      if (!isNaN(n) && n > maiorCod) maiorCod = n;
+    });
+    const proximoCod = String(maiorCod + 1).padStart(4, '0');
+
     const novo = {
-      cod: '0000',
+      cod: proximoCod,
+
       pat: patDigitado,
       descricao: maiusculo(descricaoAtual),
       local: '',
