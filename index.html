@@ -22,27 +22,27 @@
 <!-- ABA UNIDADE -->
 <div id="abaUnidade" class="aba-conteudo">
 
-  <div class="card">
+    <div class="card">
     <div style="display:flex; align-items:center; gap:8px;">
-      <label style="margin:0;">UNIDADE DE SAUDE</label>
-      <input type="checkbox" id="chkEditar" onchange="liberarCampos(this.checked)" style="width:18px; height:18px;">
+      <label style="margin:0;">Unidade de Saude</label>
+      <input type="checkbox" id="chkEditar" onchange="liberarCampos(this.checked)" style="width:14px; height:14px; margin:0;">
       <label for="chkEditar" style="margin:0; font-weight:bold;">Movimentação de Cadastro</label>
+      <div style="margin-left:auto; display:flex; align-items:center; gap:6px;">
+        <label style="margin:0;">Codigo</label>
+        <input id="cod" placeholder="0000" disabled style="width:70px; height:28px; padding:2px 6px; font-size:13px;">
+      </div>
     </div>
     <input id="unidade" placeholder="Ex: 0000 UNIDADE DE SAUDE" disabled>
   
-    <label>RESPONSAVEL</label>
+    <label>Responsável</label>
     <input id="responsavel" placeholder="Nome do responsável" disabled>
-    <div class="linha6">
-      <div>
-        <label>COD</label>
-        <input id="cod" placeholder="0000" disabled>
-      </div>
-      <div>
-        <label>DATA</label>
+    <div class="linha5" style="display:flex; gap:8px;">
+      <div style="flex:1;">
+        <label>Data Retirada</label>
         <input id="data" type="date" disabled>
       </div>
-      <div>
-        <label>TURNO</label>
+      <div style="flex:1;">
+        <label>Turno</label>
         <select id="turno" disabled>
           <option value="">Selecione</option>
           <option>MANHA</option>
@@ -50,8 +50,8 @@
           <option>NOITE</option>
         </select>
       </div>
-      <div>
-        <label>CONFIRMA</label>
+      <div style="flex:1;">
+        <label>Confirmaçao Unid</label>
         <select id="ok">
           <option value="">Selecione</option>
           <option>SIM</option>
@@ -59,12 +59,12 @@
           <option>NTI</option>
         </select>
       </div>
-      <div>
-        <label>SETOR</label>
+      <div style="flex:1;">
+        <label>Setor</label>
         <input id="setor" placeholder="Digite o setor">
       </div>
-      <div>
-        <label>RETIRADO</label>
+      <div style="flex:1;">
+        <label>Retiraçao</label>
         <select id="retirado">
           <option value="">Selecione</option>
           <option>PENDENTE</option>
@@ -73,6 +73,7 @@
         </select>
       </div>
     </div>
+      
 
     <div class="btns">
       <button class="btn-salvar" onclick="salvar()">Salvar</button>
@@ -88,7 +89,7 @@
         <input id="pesqUnidade" placeholder="Nome do setor" oninput="filtrar()">
       </div>
       <div>
-        <label>Data</label>
+        <label>Data Retirada</label>
         <input id="pesqData" placeholder="Inserir data" oninput="filtrar()">
       </div>
       <div>
@@ -108,7 +109,7 @@
 
   <div class="list-wrap" id="lista">
     <table id="tab">
-      <thead><tr><th><input type="checkbox" id="chkTodos" onclick="marcarTodos(this.checked)"></th><th>COD</th><th>UNIDADE</th><th>RESPONSAVEL</th><th>DATA</th><th>TURNO</th><th>CONFIRMA</th><th>SETOR</th><th>RETIRADO</th></tr></thead>
+      <thead><tr><th><input type="checkbox" id="chkTodos" onclick="marcarTodos(this.checked)"></th><th>COD</th><th>Unidade</th><th>Responsavel</th><th>Data</th><th>Turno</th><th>Confirmado</th><th>Setor</th><th>Retirado</th></tr></thead>
       <tbody></tbody>
     </table>
   </div>
@@ -124,43 +125,43 @@
   <div class="card">
     <div style="display:flex; gap:10px;">
       <div style="width:120px; flex-shrink:0;">
-        <label>PATRIMONIO</label>
+        <label>Patrimonio</label>
 <input id="rPat" placeholder="PAT" maxlength="5" inputmode="numeric">
 
       </div>
       <div style="flex:1;">
-        <label>DESCRIÇÃO DO BEM</label>
+        <label>Descrição do Bem</label>
         <input id="rDescricao" placeholder="Descrição" disabled style="width:100%;">
       </div>
     </div>
 
     <div style="display:flex; gap:10px; margin-top:6px;">
       <div style="width:120px; flex-shrink:0;">
-        <label>COD</label>
+        <label>Codigo</label>
         <input id="rCod" placeholder="0000" disabled>
       </div>
       <div style="flex:1;">
-        <label>LOCAL DE PLOTAÇÃO</label>
+        <label>Local de Plotação</label>
         <input id="rLocal" placeholder="Local" disabled style="width:100%;">
       </div>
     </div>
 
     <div style="display:flex; gap:10px; margin-top:6px;">
       <div style="flex:1;">
-        <label>UNIDADE / SETOR</label>
+        <label>Unidade / Setor</label>
         <input id="rUnidadeSetor" placeholder="Unidade / Setor" disabled style="width:100%;">
       </div>
       <div style="flex:1;">
-        <label>STATUS</label>
+        <label>Status</label>
         <input id="rStatus" placeholder="Status" disabled style="width:100%;">
       </div>
     </div>
 
-    <div class="btns">
+    <div class="btns-retirar">
       <button class="btn-salvar" onclick="retirarItem()">RETIRAR</button>
+      <button class="btn-devolver" onclick="devolverItem()">DEVOLVER</button>
       <button class="btn-limpar" onclick="limparRetirar()">Limpar</button>
       <button class="btn-atualizar" onclick="atualizarRetirar()">Atualizar Lista</button>
-      <!-- <button onclick="atualizarProduto()">Atualizar Produto</button> --> 
     </div>
   </div>
 
@@ -174,14 +175,14 @@
       <thead>
         <tr>
           <th><input type="checkbox" id="chkTodosRetirar" onclick="marcarTodosRetirar(this.checked)"></th>
-    <th>COD</th>
-    <th>PAT</th>
-    <th>DESCRIÇÃO DO BEM</th>
-    <th>LOCAL DE PLOTAÇÃO</th>
-    <th>UNIDADE / SETOR</th>
-    <th>STATUS</th>
-    <th>INSERÇÃO</th>
-    <th>DATA</th>
+    <th>Cod</th>
+    <th>Patrimonio</th>
+    <th>Descrição do Bem</th>
+    <th>Local de Plotação</th>
+    <th>Unidade / Setor</th>
+    <th>Status</th>
+    <th>Inserção</th>
+    <th>Data</th>
         </tr>
       </thead>
       <tbody></tbody>
