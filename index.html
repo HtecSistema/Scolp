@@ -21,9 +21,15 @@
 
 <!-- ABA UNIDADE -->
 <div id="abaUnidade" class="aba-conteudo">
+
   <div class="card">
-    <label>UNIDADE DE SAUDE</label>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <label style="margin:0;">UNIDADE DE SAUDE</label>
+      <input type="checkbox" id="chkEditar" onchange="liberarCampos(this.checked)" style="width:18px; height:18px;">
+      <label for="chkEditar" style="margin:0; font-weight:bold;">Movimentação</label>
+    </div>
     <input id="unidade" placeholder="Ex: 0000 UNIDADE DE SAUDE" disabled>
+  
     <label>RESPONSAVEL</label>
     <input id="responsavel" placeholder="Nome do responsável" disabled>
     <div class="linha6">
@@ -63,6 +69,7 @@
           <option value="">Selecione</option>
           <option>PENDENTE</option>
           <option>RETIRADO</option>
+          <option>SEM INSERVIVEL</option>
         </select>
       </div>
     </div>
@@ -167,13 +174,14 @@
       <thead>
         <tr>
           <th><input type="checkbox" id="chkTodosRetirar" onclick="marcarTodosRetirar(this.checked)"></th>
-          <th>COD</th>
-          <th>PAT</th>
-          <th>DESCRIÇÃO DO BEM</th>
-          <th>LOCAL DE PLOTAÇÃO</th>
-          <th>UNIDADE / SETOR</th>
-          <th>STATUS</th>
-          <th>INSERÇÃO</th>
+    <th>COD</th>
+    <th>PAT</th>
+    <th>DESCRIÇÃO DO BEM</th>
+    <th>LOCAL DE PLOTAÇÃO</th>
+    <th>UNIDADE / SETOR</th>
+    <th>STATUS</th>
+    <th>INSERÇÃO</th>
+    <th>DATA</th>
         </tr>
       </thead>
       <tbody></tbody>
